@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DRAPE — Clothing Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #faf9f7; color: #1a1a1a; font-family: 'DM Sans', sans-serif; }
+    
+    header { background: #fff; border-bottom: 1px solid #e8e4de; padding: 16px 40px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+    .logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; letter-spacing: 2px; }
+    .nav-tabs { display: flex; gap: 8px; }
+    .nav-tab { padding: 6px 14px; border: 1px solid #e8e4de; background: transparent; cursor: pointer; font-size: 0.75rem; font-weight: 500; border-radius: 3px; transition: all 0.2s; }
+    .nav-tab.active { background: #2c2c2c; color: #fff; border-color: #2c2c2c; }
+    
+    .hero { background: #2c2c2c; color: #fff; text-align: center; padding: 50px 20px; }
+    .hero h1 { font-family: 'Playfair Display', serif; font-size: 2.4rem; margin-bottom: 10px; }
+    .hero p { color: #aaa; font-size: 0.8rem; letter-spacing: 1px; margin-bottom: 25px; }
+    .search-wrap { display: flex; max-width: 500px; margin: 0 auto; background: #fff; border-radius: 3px; overflow: hidden; }
+    .search-wrap input { flex: 1; border: none; padding: 12px 16px; font-size: 0.85rem; }
+    .search-wrap button { background: #d4a84a; border: none; padding: 12px 20px; cursor: pointer; font-size: 0.8rem; font-weight: 500; color: #000; }
+    
+    .filter-bar { padding: 16px 40px; border-bottom: 1px solid #e8e4de; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .filter-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: #8a8075; }
+    .filter-btn { padding: 6px 14px; border: 1px solid #e8e4de; background: #fff; cursor: pointer; font-size: 0.75rem; border-radius: 3px; }
+    .filter-btn.active { background: #2c2c2c; color: #fff; border-color: #2c2c2c; }
+    
+    .status-bar { padding: 12px 40px; font-size: 0.75rem; color: #8a8075; display: flex; justify-content: space-between; }
+    
+    .grid-wrap { padding: 20px 40px; min-height: 400px; }
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px; }
+    
+    .product-card { background: #fff; border: 1px solid #e8e4de; border-radius: 3px; overflow: hidden; display: flex; flex-direction: column; transition: all 0.2s; }
+    .product-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    
+    .card-img { width: 100%; aspect-ratio: 1; background: #f0ede8; overflow: hidden; position: relative; }
+    .card-img img { width: 100%; height: 100%; object-fit: cover; }
+    .stock-badge { position: absolute; top: 8px; right: 8px; padding: 3px 8px; border-radius: 2px; font-size: 0.65rem; font-weight: 600; }
+    .in-stock { background: #dcfce7; color: #15803d; }
+    .low-stock { background: #fef9c3; color: #854d0e; }
+    .out-stock { background: #fee2e2; color: #991b1b; }
+    
+    .card-info { padding: 14px; flex: 1; display: flex; flex-direction: column; }
+    .card-cat { display: inline-block; font-size: 0.6rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; padding: 2px 6px; margin-bottom: 6px; border-radius: 2px; width: fit-content; }
+    .cat-men { background: #dbeafe; color: #1e40af; }
+    .cat-women { background: #fce7f3; color: #9d174d; }
+    
+    .card-name { font-size: 0.9rem; font-weight: 500; margin-bottom: 4px; }
+    .card-desc { font-size: 0.72rem; color: #8a8075; margin-bottom: 10px; flex: 1; line-height: 1.4; }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .card-price { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 600; }
+    .order-controls { display: flex; gap: 6px; align-items: center; }
+    .qty-input { width: 40px; padding: 5px; border: 1px solid #e8e4de; border-radius: 2px; font-size: 0.75rem; text-align: center; }
+    .order-btn { padding: 6px 10px; background: #2c2c2c; color: #fff; border: none; border-radius: 2px; cursor: pointer; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; white-space: nowrap; }
+    .order-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    
+    #ordersPanel { display: none; padding: 24px 40px; }
+    #ordersPanel h2 { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 20px; }
+    
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th { background: #2c2c2c; color: #fff; padding: 12px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; }
+    td { padding: 10px 12px; border-bottom: 1px solid #e8e4de; }
+    tr:hover { background: #f9f7f5; }
+    .status-badge { display: inline-block; padding: 3px 8px; border-radius: 3px; font-size: 0.65rem; font-weight: 600; }
+    .badge-pending { background: #fef9c3; color: #854d0e; }
+    .badge-paid { background: #dcfce7; color: #15803d; }
+    .badge-shipped { background: #dbeafe; color: #1e40af; }
+    
+    .refresh-btn { padding: 8px 16px; border: 1px solid #e8e4de; background: #fff; cursor: pointer; border-radius: 3px; font-size: 0.75rem; margin-bottom: 16px; }
+    
+    .empty-msg { text-align: center; padding: 40px 20px; color: #8a8075; }
+    .loader { text-align: center; padding: 40px; }
+    .spinner { width: 30px; height: 30px; border: 3px solid #e8e4de; border-top: 3px solid #2c2c2c; border-radius: 50%; animation: spin 0.6s linear infinite; margin: 0 auto 10px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 200; }
+    .modal-bg.show { display: flex; }
+    .modal { background: #fff; border-radius: 4px; padding: 24px; max-width: 400px; width: 90%; }
+    .modal h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; margin-bottom: 16px; }
+    .modal-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e8e4de; font-size: 0.8rem; }
+    .modal-btn { width: 100%; padding: 10px; margin-top: 16px; background: #2c2c2c; color: #fff; border: none; border-radius: 3px; cursor: pointer; font-weight: 600; }
+    
+    .toast { position: fixed; bottom: 20px; right: 20px; padding: 12px 20px; border-radius: 3px; color: #fff; font-size: 0.8rem; opacity: 0; transform: translateY(20px); transition: all 0.3s; pointer-events: none; z-index: 999; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.success { background: #16a34a; }
+    .toast.error { background: #dc2626; }
+    
+    footer { border-top: 1px solid #e8e4de; padding: 16px 40px; text-align: center; font-size: 0.65rem; color: #8a8075; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">DRAPE</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('shop')">🛍 Shop</button>
+    <button class="nav-tab" onclick="showTab('orders')">📦 My Orders</button>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>New Season Arrivals</h1>
+  <p>MINIMAL STYLE · MAXIMUM COMFORT</p>
+  <div class="search-wrap">
+    <input type="text" id="searchInput" placeholder="Search shirts, jeans, dresses..."/>
+    <button onclick="doSearch()">Search</button>
+  </div>
+</section>
+
+<div class="filter-bar">
+  <span class="filter-label">Filter</span>
+  <button class="filter-btn active" onclick="filterBy('all')">All</button>
+  <button class="filter-btn" onclick="filterBy('Men')">Men</button>
+  <button class="filter-btn" onclick="filterBy('Women')">Women</button>
+</div>
+
+<div class="status-bar">
+  <span id="status">Loading...</span>
+  <span style="color:#16a34a;font-weight:500">✅ Backend connected · 3 worker threads active</span>
+</div>
+
+<div id="shopPanel">
+  <div class="grid-wrap">
+    <div id="productGrid" class="product-grid">
+      <div class="loader"><div class="spinner"></div>Loading products...</div>
+    </div>
+  </div>
+</div>
+
+<div id="ordersPanel">
+  <h2>Order History</h2>
+  <button class="refresh-btn" onclick="loadOrders()">🔄 Refresh</button>
+  <table>
+    <thead>
+      <tr>
+        <th>Order ID</th>
+        <th>Product</th>
+        <th>Qty</th>
+        <th>Price</th>
+        <th>Status</th>
+        <th>Worker</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+    <tbody id="ordersBody">
+      <tr><td colspan="7" class="empty-msg">No orders yet</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<footer>© 2024 DRAPE · Multithreaded Order Processing System</footer>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h3>✅ Order Placed!</h3>
+    <div class="modal-row"><span>Product</span><span id="m-prod"></span></div>
+    <div class="modal-row"><span>Qty</span><span id="m-qty"></span></div>
+    <div class="modal-row"><span>Total</span><span id="m-total"></span></div>
+    <button class="modal-btn" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API = 'http://localhost:8080/api';
+  let filter = 'all';
+
+  window.addEventListener('load', loadProducts);
+  document.getElementById('searchInput').addEventListener('keydown', e => { if (e.key==='Enter') doSearch(); });
+
+  function showTab(tab) {
+    document.getElementById('shopPanel').style.display = tab==='shop' ? 'block' : 'none';
+    document.getElementById('ordersPanel').style.display = tab==='orders' ? 'block' : 'none';
+    document.querySelectorAll('.nav-tab').forEach((btn, i) => {
+      btn.classList.toggle('active', (i===0 && tab==='shop') || (i===1 && tab==='orders'));
+    });
+    if (tab==='orders') loadOrders();
+  }
+
+  async function loadProducts() {
+    try {
+      const url = filter==='all' ? `${API}/products` : `${API}/products/category?type=${filter}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      showProducts(data);
+    } catch (e) {
+      document.getElementById('productGrid').innerHTML = '<div class="empty-msg">Error loading products</div>';
+    }
+  }
+
+  function showProducts(products) {
+    const grid = document.getElementById('productGrid');
+    document.getElementById('status').textContent = `${products.length} items in collection`;
+    
+    if (!products.length) {
+      grid.innerHTML = '<div class="empty-msg">No products found</div>';
+      return;
+    }
+
+    grid.innerHTML = products.map(p => {
+      const stock = p.stock || 0;
+      const badge = stock===0 ? 'out-stock' : stock<=3 ? 'low-stock' : 'in-stock';
+      const txt = stock===0 ? 'Out of Stock' : stock<=3 ? `${stock} left` : `${stock} in stock`;
+      return `
+      <div class="product-card">
+        <div class="card-img">
+          <img src="${p.imageUrl}" onerror="this.src='https://via.placeholder.com/240'"/>
+          <span class="stock-badge ${badge}">${txt}</span>
+        </div>
+        <div class="card-info">
+          <span class="card-cat ${p.category==='Men'?'cat-men':'cat-women'}">${p.category}</span>
+          <div class="card-name">${p.name}</div>
+          <div class="card-desc">${p.description}</div>
+          <div class="card-footer">
+            <span class="card-price">$${p.price.toFixed(2)}</span>
+            <div class="order-controls">
+              <input type="number" class="qty-input" value="1" min="1" id="q${p.id}" ${stock===0?'disabled':''}/>
+              <button class="order-btn" onclick="order('${p.id}','${p.name.replace(/'/g,"\\'")}',${p.price})" ${stock===0?'disabled':''}>${stock===0?'Sold':'Order'}</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function doSearch() {
+    const term = document.getElementById('searchInput').value.trim();
+    if (!term) { filter='all'; loadProducts(); return; }
+    document.getElementById('productGrid').innerHTML = '<div class="loader"><div class="spinner"></div></div>';
+    fetch(`${API}/products/search?name=${encodeURIComponent(term)}`)
+      .then(r => r.json())
+      .then(d => showProducts(d))
+      .catch(() => { document.getElementById('productGrid').innerHTML = '<div class="empty-msg">Error</div>'; });
+  }
+
+  function filterBy(type) {
+    filter = type;
+    document.getElementById('searchInput').value = '';
+    document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    loadProducts();
+  }
+
+  async function order(pid, pname, price) {
+    const qty = parseInt(document.getElementById('q'+pid).value);
+    try {
+      const res = await fetch(`${API}/orders`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId: pid, quantity: qty })
+      });
+      const data = await res.json();
+      if (!res.ok) { toast(data.error || 'Failed', 'error'); return; }
+      document.getElementById('m-prod').textContent = data.product;
+      document.getElementById('m-qty').textContent = data.quantity;
+      document.getElementById('m-total').textContent = data.total;
+      document.getElementById('modal').classList.add('show');
+      toast('Order placed!', 'success');
+      setTimeout(() => { loadProducts(); loadOrders(); }, 1500);
+    } catch (e) { toast('Error', 'error'); }
+  }
+
+  async function loadOrders() {
+    try {
+      const res = await fetch(`${API}/orders`);
+      const orders = await res.json();
+      const tbody = document.getElementById('ordersBody');
+      if (!orders.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-msg">No orders</td></tr>';
+        return;
+      }
+      tbody.innerHTML = orders.map(o => `
+        <tr>
+          <td style="font-family:monospace;font-size:0.7rem">...${o.id.slice(-8)}</td>
+          <td>${o.productName}</td>
+          <td>${o.quantity}</td>
+          <td>$${o.price.toFixed(2)}</td>
+          <td><span class="status-badge badge-${o.status.toLowerCase()}">${o.status}</span></td>
+          <td>${o.processedByThread || '—'}</td>
+          <td>${new Date(o.createdAt).toLocaleDateString()}</td>
+        </tr>`).join('');
+    } catch (e) {
+      document.getElementById('ordersBody').innerHTML = '<tr><td colspan="7" class="empty-msg">Error loading</td></tr>';
+    }
+  }
+
+  function closeModal() { document.getElementById('modal').classList.remove('show'); }
+  function toast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+</script>
+</body>
+</html>

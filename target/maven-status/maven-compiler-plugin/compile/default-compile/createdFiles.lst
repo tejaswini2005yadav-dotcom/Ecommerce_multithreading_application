@@ -1,0 +1,6 @@
+com\clothingshop\model\Product.class
+com\clothingshop\service\ProductService.class
+com\clothingshop\repository\ProductRepository.class
+com\clothingshop\controller\ProductController.class
+com\clothingshop\ClothingShopApplication.class
+com\clothingshop\config\DataLoader.class
