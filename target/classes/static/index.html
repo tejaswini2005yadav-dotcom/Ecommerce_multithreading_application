@@ -136,7 +136,7 @@
   <table>
     <thead>
       <tr>
-        <th>Order ID</th>
+        <th>Order #</th>
         <th>Product</th>
         <th>Qty</th>
         <th>Price</th>
@@ -156,6 +156,7 @@
 <div class="modal-bg" id="modal">
   <div class="modal">
     <h3>✅ Order Placed!</h3>
+    <div class="modal-row"><span>Order #</span><span id="m-id"></span></div>
     <div class="modal-row"><span>Product</span><span id="m-prod"></span></div>
     <div class="modal-row"><span>Qty</span><span id="m-qty"></span></div>
     <div class="modal-row"><span>Total</span><span id="m-total"></span></div>
@@ -166,8 +167,9 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  const API = 'http://localhost:8080/api';
+  const API = 'http://localhost:8081/api';
   let filter = 'all';
+  let orderCounter = 1;
 
   window.addEventListener('load', loadProducts);
   document.getElementById('searchInput').addEventListener('keydown', e => { if (e.key==='Enter') doSearch(); });
@@ -216,7 +218,7 @@
           <div class="card-name">${p.name}</div>
           <div class="card-desc">${p.description}</div>
           <div class="card-footer">
-            <span class="card-price">$${p.price.toFixed(2)}</span>
+            <span class="card-price">₹${(p.price * 83).toFixed(2)}</span>
             <div class="order-controls">
               <input type="number" class="qty-input" value="1" min="1" id="q${p.id}" ${stock===0?'disabled':''}/>
               <button class="order-btn" onclick="order('${p.id}','${p.name.replace(/'/g,"\\'")}',${p.price})" ${stock===0?'disabled':''}>${stock===0?'Sold':'Order'}</button>
@@ -247,6 +249,9 @@
 
   async function order(pid, pname, price) {
     const qty = parseInt(document.getElementById('q'+pid).value);
+    const orderNum = String(orderCounter).padStart(2, '0');
+    orderCounter++;
+    
     try {
       const res = await fetch(`${API}/orders`, {
         method: 'POST',
@@ -255,9 +260,14 @@
       });
       const data = await res.json();
       if (!res.ok) { toast(data.error || 'Failed', 'error'); return; }
+      
+      const priceInRupees = (price * 83).toFixed(2);
+      const totalInRupees = (priceInRupees * qty).toFixed(2);
+      
+      document.getElementById('m-id').textContent = orderNum;
       document.getElementById('m-prod').textContent = data.product;
       document.getElementById('m-qty').textContent = data.quantity;
-      document.getElementById('m-total').textContent = data.total;
+      document.getElementById('m-total').textContent = '₹' + totalInRupees;
       document.getElementById('modal').classList.add('show');
       toast('Order placed!', 'success');
       setTimeout(() => { loadProducts(); loadOrders(); }, 1500);
@@ -273,12 +283,12 @@
         tbody.innerHTML = '<tr><td colspan="7" class="empty-msg">No orders</td></tr>';
         return;
       }
-      tbody.innerHTML = orders.map(o => `
+      tbody.innerHTML = orders.map((o, idx) => `
         <tr>
-          <td style="font-family:monospace;font-size:0.7rem">...${o.id.slice(-8)}</td>
+          <td style="font-weight:600">#${String(idx+1).padStart(2, '0')}</td>
           <td>${o.productName}</td>
           <td>${o.quantity}</td>
-          <td>$${o.price.toFixed(2)}</td>
+          <td>₹${(o.price * 83).toFixed(2)}</td>
           <td><span class="status-badge badge-${o.status.toLowerCase()}">${o.status}</span></td>
           <td>${o.processedByThread || '—'}</td>
           <td>${new Date(o.createdAt).toLocaleDateString()}</td>
